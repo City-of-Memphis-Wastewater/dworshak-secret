@@ -5,13 +5,14 @@ Helper module focused on Fernet key operations:
 - generating new keys
 - orchestrating key rotation (with dry-run support)
 
+src/dworshak_secret/key.py:198:101: E501 line too long (110 > 100 characters)
 """
 
 from __future__ import annotations
 
 import sqlite3
 import sys
-from dataclasses import dataclass
+#from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, List, Optional, Tuple
 
@@ -30,14 +31,6 @@ except ImportError:
     Fernet = None
     InvalidToken = None
     MultiFernet = None
-
-from .paths import DB_FILE, KEY_FILE
-
-# @dataclass
-# class VaultKey:
-#    key: bytes
-#    key_path: Path | None = None
-
 
 class VaultKey:
     def __init__(self, key_bytes: bytes, path: Path):
@@ -129,7 +122,7 @@ def rotate_key(
     from .actions import backup_vault
     from .crypto.fernet import FernetBackend
     from .paths import ensure_secure_permissions
-    from .vault import check_vault
+    #from .vault import check_vault
 
     # from cryptography.fernet import Fernet
 
@@ -140,6 +133,8 @@ def rotate_key(
     key_status = client.check_key_file()
     if not vault_status.is_valid:
         return False, f"Vault is unhealthy: {vault_status.message}", None
+    if not vault_status.is_valid:
+        return False, f"Key is unhealthy: {key_status.message}", None
 
     # ── Backup phase ──
     backup_path: Optional[Path] = None
@@ -195,8 +190,9 @@ def rotate_key(
         if dry_run:
             return (
                 True,
-                f"Dry run. A true key rotation would re-encrypt {len(affected)} credential(s). {backup_info}",
-                affected,
+                (f"Dry run. A true key rotation would re-encrypt" 
+                "{len(affected)} credential(s). {backup_info}"
+                "affected,")
             )
 
         conn.commit()
