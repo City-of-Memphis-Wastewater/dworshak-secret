@@ -2,11 +2,10 @@ from __future__ import annotations
 
 import logging
 import sqlite3
-import sys
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
-from .paths import DB_FILE, KEY_FILE
+from .paths import DB_FILE
 from .vault import check_key_file, check_vault, ensure_vault, initialize_vault
 
 

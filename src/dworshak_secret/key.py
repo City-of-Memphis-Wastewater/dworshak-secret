@@ -11,7 +11,8 @@ from __future__ import annotations
 
 import sqlite3
 import sys
-#from dataclasses import dataclass
+
+# from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, List, Optional, Tuple
 
@@ -30,6 +31,7 @@ except ImportError:
     Fernet = None
     InvalidToken = None
     MultiFernet = None
+
 
 class VaultKey:
     def __init__(self, key_bytes: bytes, path: Path):
@@ -121,7 +123,8 @@ def rotate_key(
     from .actions import backup_vault
     from .crypto.fernet import FernetBackend
     from .paths import ensure_secure_permissions
-    #from .vault import check_vault
+
+    # from .vault import check_vault
 
     # from cryptography.fernet import Fernet
 
@@ -189,9 +192,11 @@ def rotate_key(
         if dry_run:
             return (
                 True,
-                (f"Dry run. A true key rotation would re-encrypt" 
-                "{len(affected)} credential(s). {backup_info}"
-                "affected,")
+                (
+                    f"Dry run. A true key rotation would re-encrypt"
+                    "{len(affected)} credential(s). {backup_info}"
+                    "affected,"
+                ),
             )
 
         conn.commit()
@@ -237,18 +242,18 @@ def installation_check(die=True):
 '''
 def rotate_vault_key(db_path: Path, old_key_bytes: bytes, new_key_bytes: bytes):
     """Decrypts the entire vault database with the old key and re-encrypts with the new key."""
-    
+
     # 1. Read and decrypt everything using old bytes
     raw_decrypted_payload = decrypt_entire_database(db_path, old_key_bytes)
-    
+
     # 2. Re-encrypt using new bytes
     new_encrypted_payload = encrypt_entire_database(raw_decrypted_payload, new_key_bytes)
-    
+
     # 3. Atomic write back to the database path
     tmp_db = db_path.with_suffix(".tmp")
     tmp_db.write_bytes(new_encrypted_payload)
     tmp_db.replace(db_path)
-    
+
     # 4. Update your fingerprint registry with the new signature
     new_fingerprint = calculate_key_fingerprint(new_key_bytes)
     update_registry_fingerprint(db_path, new_fingerprint)

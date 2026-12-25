@@ -12,11 +12,6 @@ import sqlite3
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-logger = logging.getLogger(__name__)
-
-if TYPE_CHECKING:
-    from .core import DworshakSecret
-
 from . import vault
 from .paths import (
     DB_FILE,
@@ -25,6 +20,11 @@ from .paths import (
     get_default_export_path,
     resolve_key_path_for_db,
 )
+
+logger = logging.getLogger(__name__)
+
+if TYPE_CHECKING:
+    from .core import DworshakSecret
 
 
 def export_vault(

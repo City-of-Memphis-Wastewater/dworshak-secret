@@ -4,6 +4,7 @@ from __future__ import annotations
 # import logging
 import os
 import sys
+from importlib.util import find_spec
 from pathlib import Path
 from typing import Optional
 
@@ -18,6 +19,8 @@ from rich.table import Table
 from typer_helptree import add_typer_helptree
 
 from ._version import __version__
+from .core import DworshakSecret
+from .errors import WrongKeyError
 from .logging_setup import configure_logging_for_application
 
 # sentinel value to allow empty strings to be passed
@@ -73,7 +76,6 @@ add_typer_helptree(app=app, console=console, version=__version__, hidden=False)
 # except ImportError:
 #    CRYPTO_AVAILABLE = False
 
-from importlib.util import find_spec
 
 CRYPTO_AVAILABLE = find_spec("cryptography") is not None
 
@@ -95,11 +97,6 @@ def crypto_instructions():
 
         Console(stderr=True).print(MSG_CRYPTO_HELP_MSG)
         raise typer.Exit(code=1)
-
-
-from .actions import import_records
-from .core import DworshakSecret
-from .errors import WrongKeyError
 
 
 @app.callback(invoke_without_command=True, no_args_is_help=True)
@@ -391,7 +388,7 @@ def export(
             default=False,  # ← [y/N] style — safe default
         )
     secret_manager = DworshakSecret(db_path=path, key_path=key_path)
-    status = secret_manager.check_vault()
+    secret_manager.check_vault()
 
     final_path = secret_manager.export_vault(output_path=output_path, decrypt=decrypt, yes=yes)
 
@@ -429,7 +426,7 @@ def import_cmd(
     # import_records returns a dict of stats: {"added": x, "updated": y, "skipped": z}
 
     secret_manager = DworshakSecret(db_path=path, key_path=key_path)
-    status = secret_manager.check_vault()
+    secret_manager.check_vault()
 
     stats = secret_manager.import_records(
         client=secret_manager, json_path=json_path, overwrite=overwrite
@@ -469,7 +466,7 @@ def rotate_key_cmd(
     Use --dry-run first to preview what will happen.
     """
     secret_manager = DworshakSecret(db_path=path, key_path=key_path)
-    status = secret_manager.check_vault()
+    secret_manager.check_vault()
 
     success, message, affected = secret_manager.rotate_key(
         dry_run=dry_run,

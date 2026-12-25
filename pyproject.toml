@@ -82,6 +82,8 @@ build-backend = "setuptools.build_meta"
 
 [dependency-groups]
 dev = [
+    "autoflake>=2.3.1",
+    "autopep8>=2.3.2",
     "black>=25.11.0",
     "flake8>=7.3.0",
     "isort>=6.1.0",

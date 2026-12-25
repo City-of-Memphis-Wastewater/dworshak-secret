@@ -18,10 +18,6 @@ class MissingKeyError(FileNotFoundError):
 class VaultError(Exception):
     """Base class for dworshak-secret errors."""
 
-    pass
-
 
 class WrongKeyError(VaultError):
     """Raised when secrets cannot be decrypted (bad key)."""
-
-    pass

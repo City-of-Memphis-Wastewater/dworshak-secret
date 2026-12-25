@@ -1,7 +1,7 @@
 # src/dworshak_secret/crytpo/fernet.py
 from __future__ import annotations
 
-from cryptography.fernet import Fernet, InvalidToken
+from cryptography.fernet import InvalidToken
 
 from ..errors import WrongKeyError
 from ..security import get_fernet
