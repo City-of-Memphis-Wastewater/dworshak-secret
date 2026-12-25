@@ -1,7 +1,7 @@
 # src/dworshak_secret/cli.py
 from __future__ import annotations
 
-import logging
+#import logging
 import os
 import sys
 from pathlib import Path
@@ -39,7 +39,8 @@ def print_prompt_hint(service: str = "SERVICE", item: str = "ITEM"):
 
 app = typer.Typer(
     name="dworshak-secret",
-    help=f"Store and retrieve plaintext two-key credential values to encrypted database file. (v{__version__})",
+    help=(f"Store and retrieve plaintext two-key credential values"
+    "to encrypted database file. (v{__version__})"),
     add_completion=False,
     invoke_without_command=True,
     no_args_is_help=True,
@@ -62,11 +63,11 @@ add_typer_helptree(app=app, console=console, version=__version__, hidden=False)
 
 
 # 1. Check for crypto before importing vault logic
-#try:
+# try:
 #    import cryptography
 #
 #    CRYPTO_AVAILABLE = True
-#except ImportError:
+# except ImportError:
 #    CRYPTO_AVAILABLE = False
 
 from importlib.util import find_spec
@@ -83,6 +84,7 @@ MSG_CRYPTO_HELP_MSG = """
 On Termux, use "pkg add python-cryptography"
 On iSH alpine, use "apk add py3-cryptography"
 """
+
 
 def crypto_instructions():
     if not CRYPTO_AVAILABLE:
