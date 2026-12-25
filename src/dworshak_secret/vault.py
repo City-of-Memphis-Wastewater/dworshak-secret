@@ -173,43 +173,48 @@ def check_vault(
         CURRENT_TOOL_SCHEMA_VERSION,
     )
 
+# ----
 
 def check_key_file(
     key_path: Path | str | None = None,
+    db_path: Path | str | None = None,
 ) -> KeyStatus:
     """The source of truth for key health."""
 
-    # Logic: Key check
-    if not key_path.exists():
+    resolved_key_path = resolve_key_path_for_db(
+        db_path=db_path,
+        key_path=key_path,
+    )
+
+    if not resolved_key_path.exists():
         return KeyStatus(
-            is_valid=False,  # True, changed June 2026
+            is_valid=False,
             message="Key missing/Crypto unavailable",
-            key_path=key_path,
-            rw_code=_get_rw_mode(key_path),
+            key_path=resolved_key_path,
+            rw_code=None,
             health_code=KeyCode.KEY_FILE_MISSING,
         )
-    # ---
 
     # Permission checks for non-Windows
     warnings = []
     if os.name != "nt":
-        if not _is_600(key_path):
+        if not _is_600(resolved_key_path):
             warnings.append(".key permissions not 600")
 
     if warnings:
         return KeyStatus(
             is_valid=True,
             message=f"Healthy (warnings: {'; '.join(warnings)})",
-            key_path=key_path,
-            rw_code=_get_rw_mode(key_path),
+            key_path=resolved_key_path,
+            rw_code=_get_rw_mode(resolved_key_path),
             health_code=KeyCode.KEY_FILE_HEALTHY_WITH_RW_WARNINGS,
         )
 
     return KeyStatus(
         is_valid=True,
         message="Key healthy",
-        key_path=key_path,
-        rw_code=_get_rw_mode(key_path),
+        key_path=resolved_key_path,
+        rw_code=_get_rw_mode(resolved_key_path),
         health_code=KeyCode.HEALTHY,
     )
 
