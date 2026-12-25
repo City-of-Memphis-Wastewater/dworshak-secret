@@ -62,16 +62,16 @@ add_typer_helptree(app=app, console=console, version=__version__, hidden=False)
 
 
 # 1. Check for crypto before importing vault logic
-try:
-    import cryptography
+#try:
+#    import cryptography
+#
+#    CRYPTO_AVAILABLE = True
+#except ImportError:
+#    CRYPTO_AVAILABLE = False
 
-    CRYPTO_AVAILABLE = True
-except ImportError:
-    CRYPTO_AVAILABLE = False
+from importlib.util import find_spec
 
-#from importlib.util import find_spec
-
-#CRYPTO_AVAILABLE = find_spec("cryptography") is not None
+CRYPTO_AVAILABLE = find_spec("cryptography") is not None
 
 # 2. Define the help message here or import it
 MSG_CRYPTO_HELP_MSG = """
