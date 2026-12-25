@@ -44,8 +44,8 @@ def print_prompt_hint(service: str = "SERVICE", item: str = "ITEM"):
 app = typer.Typer(
     name="dworshak-secret",
     help=(
-        f"Store and retrieve plaintext two-key credential values"
-        "to encrypted database file. (v{__version__})"
+        "Store and retrieve plaintext two-key credential values"
+        f"to encrypted database file. (v{__version__})"
     ),
     add_completion=False,
     invoke_without_command=True,
