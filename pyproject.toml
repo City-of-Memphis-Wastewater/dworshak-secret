@@ -93,3 +93,12 @@ where = ["src"]
 
 [tool.setuptools.dynamic]
 version = {file = "src/dworshak_secret/VERSION"}
+
+[tool.black]
+line-length = 100
+target-version = ["py39"]
+
+[tool.isort]
+profile = "black"
+line_length = 100
+src_paths = ["src"]

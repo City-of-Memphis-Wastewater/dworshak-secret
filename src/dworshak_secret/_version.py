@@ -3,6 +3,7 @@ from pathlib import Path
 
 PACKAGE_NAME = "dworshak-secret"
 
+
 def get_version() -> str:
     # Try local VERSION file (Source/Dev)
     try:
@@ -14,9 +15,12 @@ def get_version() -> str:
 
     # Try metadata (Installed)
     try:
-        from importlib.metadata import version, PackageNotFoundError
+        from importlib.metadata import PackageNotFoundError, version
+
         return version(PACKAGE_NAME)
     except (ImportError, PackageNotFoundError):
         pass
     return "0.0.0-unknown"
+
+
 __version__ = get_version()

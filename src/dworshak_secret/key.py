@@ -8,33 +8,36 @@ Helper module focused on Fernet key operations:
 """
 
 from __future__ import annotations
+
 import sqlite3
-from pathlib import Path
-from typing import Tuple, List, Optional, TYPE_CHECKING
-from dataclasses import dataclass
 import sys
+from dataclasses import dataclass
+from pathlib import Path
+from typing import TYPE_CHECKING, List, Optional, Tuple
 
 if TYPE_CHECKING:
     from .core import DworshakSecret
 
-from .paths import resolve_key_path_for_db, ensure_secure_permissions
+from .paths import ensure_secure_permissions, resolve_key_path_for_db
 from .registry import register_vault_key
 
 try:
     from cryptography.fernet import Fernet, InvalidToken, MultiFernet
+
     CRYPTO_AVAILABLE = True
 except ImportError:
     CRYPTO_AVAILABLE = False
-    Fernet=None
-    InvalidToken=None
-    MultiFernet=None
-    
-from .paths import KEY_FILE, DB_FILE
+    Fernet = None
+    InvalidToken = None
+    MultiFernet = None
 
-#@dataclass
-#class VaultKey:
+from .paths import DB_FILE, KEY_FILE
+
+# @dataclass
+# class VaultKey:
 #    key: bytes
 #    key_path: Path | None = None
+
 
 class VaultKey:
     def __init__(self, key_bytes: bytes, path: Path):
@@ -46,18 +49,21 @@ class VaultKey:
 
     def __repr__(self):
         return "VaultKey(key=<redacted>)"
+
     def __str__(self):
         return self.__repr__()
-        
+
+
 MSG_CRYPTO_HELP = (
     "Encryption is not available. Install with crypto extra:\n"
-    "  uv add \"dworshak-secret[crypto]\"\n"
+    '  uv add "dworshak-secret[crypto]"\n'
     "  or\n"
-    "  pip install \"dworshak-secret[crypto]\"\n"
-    "On Termux, use \"pkg add python-cryptography\"\n"
-    "On iSH alpine, use \"apk add py3-cryptography\"\n"
+    '  pip install "dworshak-secret[crypto]"\n'
+    'On Termux, use "pkg add python-cryptography"\n'
+    'On iSH alpine, use "apk add py3-cryptography"\n'
     "For Termux and iSH, ensure that you include --system-site-packages."
 )
+
 
 def check_key_path(key_path: Path | str) -> Path:
     key_path = Path(key_path).absolute()
@@ -65,13 +71,14 @@ def check_key_path(key_path: Path | str) -> Path:
         raise FileNotFoundError(f"Encryption key file not found at {key_path}")
     return key_path
 
+
 def load_current_key(
-    db_path: Path | str | None = None,
-    key_path: Path | str | None = None
+    db_path: Path | str | None = None, key_path: Path | str | None = None
 ) -> bytes:
     target_key_path = resolve_key_path_for_db(db_path, key_path)
     check_key_path(target_key_path)
     return target_key_path.read_bytes()
+
 
 def generate_new_key() -> bytes:
     """Generate a fresh Fernet-compatible key (32 bytes base64-encoded)."""
@@ -89,11 +96,15 @@ def create_vault_key(db_path, key_path):
     key_path.write_bytes(key)
     ensure_secure_permissions(key_path)
 
-    register_vault_key(db_path, {
-        "key_path": str(Path(key_path).resolve()),
-    })
+    register_vault_key(
+        db_path,
+        {
+            "key_path": str(Path(key_path).resolve()),
+        },
+    )
 
-    return VaultKey(key,key_path)
+    return VaultKey(key, key_path)
+
 
 def rotate_key(
     client: DworshakSecret,
@@ -116,14 +127,15 @@ def rotate_key(
         (success: bool, message: str, affected_credentials: list[str] | None)
     """
     from .actions import backup_vault
-    from .vault import check_vault 
-    from .paths import ensure_secure_permissions
     from .crypto.fernet import FernetBackend
-    #from cryptography.fernet import Fernet
-    
+    from .paths import ensure_secure_permissions
+    from .vault import check_vault
+
+    # from cryptography.fernet import Fernet
+
     installation_check()
     key_path = client.resolve_key_path()
-    
+
     vault_status = client.check_vault()
     key_status = client.check_key_file()
     if not vault_status.is_valid:
@@ -151,10 +163,8 @@ def rotate_key(
 
     # MultiFernet allows decrypting with old key while encrypting with new
     transition_fernet = MultiFernet([Fernet(new_key), Fernet(old_key)])
-    
-    transition_backend = FernetBackend.from_fernet(
-        transition_fernet
-    )
+
+    transition_backend = FernetBackend.from_fernet(transition_fernet)
 
     # ── Re-encryption phase ──
     credentials = client.list_contents()
@@ -167,12 +177,9 @@ def rotate_key(
     try:
         conn = sqlite3.connect(client.db_path)
         conn.row_factory = sqlite3.Row
-        
+
         for service, item in credentials:
-            plaintext = client.get(
-                            service, 
-                            item
-                            )
+            plaintext = client.get(service, item)
             if plaintext is None:
                 return False, f"Failed to read secret {service}/{item}", affected
 
@@ -183,11 +190,8 @@ def rotate_key(
 
             # Re-store using transition fernet (encrypts with primary = new key)
             client.set(
-                        service = service, 
-                        item = item, 
-                        value = plaintext, 
-                        crypto_backend=transition_backend
-                        )
+                service=service, item=item, value=plaintext, crypto_backend=transition_backend
+            )
         if dry_run:
             return (
                 True,
@@ -217,6 +221,7 @@ def rotate_key(
         if conn:
             conn.close()
 
+
 def rotate_key_dry_run(client: DworshakSecret) -> Tuple[bool, str, Optional[List[str]]]:
     """
     Convenience wrapper — always runs in dry-run mode.
@@ -224,13 +229,16 @@ def rotate_key_dry_run(client: DworshakSecret) -> Tuple[bool, str, Optional[List
     """
     return rotate_key(client=client, dry_run=True, auto_backup=False)
 
-def installation_check(die = True):
+
+def installation_check(die=True):
     if not CRYPTO_AVAILABLE:
         print(MSG_CRYPTO_HELP, file=sys.stderr)
         if die:
             sys.exit(1)
         return False
     return True
+
+
 '''
 def rotate_vault_key(db_path: Path, old_key_bytes: bytes, new_key_bytes: bytes):
     """Decrypts the entire vault database with the old key and re-encrypts with the new key."""
