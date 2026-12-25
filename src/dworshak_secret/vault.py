@@ -10,9 +10,9 @@ from enum import IntEnum
 from pathlib import Path
 from typing import NamedTuple
 
-logger = logging.getLogger(__name__)
-
 from .paths import DB_FILE, ensure_secure_permissions, resolve_key_path_for_db
+
+logger = logging.getLogger(__name__)
 
 CURRENT_TOOL_SCHEMA_VERSION = 2
 
@@ -111,6 +111,7 @@ def ensure_vault(db_path):
     if not status.is_valid:
         raise RuntimeError(status.message)
 
+
 def check_vault(
     db_path: Path | str | None = None,
 ) -> VaultStatus:
@@ -173,7 +174,9 @@ def check_vault(
         CURRENT_TOOL_SCHEMA_VERSION,
     )
 
+
 # ----
+
 
 def check_key_file(
     key_path: Path | str | None = None,
