@@ -82,6 +82,10 @@ build-backend = "setuptools.build_meta"
 
 [dependency-groups]
 dev = [
+    "black>=25.11.0",
+    "flake8>=7.3.0",
+    "isort>=6.1.0",
+    "pyright>=1.1.414",
     "pytest>=8.4.2",
 ]
 
@@ -90,3 +94,19 @@ where = ["src"]
 
 [tool.setuptools.dynamic]
 version = {file = "src/dworshak_secret/VERSION"}
+
+[tool.black]
+line-length = 100
+target-version = ["py39"]
+
+[tool.isort]
+profile = "black"
+line_length = 100
+src_paths = ["src"]
+
+[tool.pyright]
+include = ["src"]
+typeCheckingMode = "standard"
+pythonVersion = "3.9"
+venvPath = "."
+venv = ".venv"

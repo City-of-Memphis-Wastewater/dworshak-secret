@@ -1,10 +1,11 @@
 # src/dworshak_access/paths.py
 from __future__ import annotations
-from pathlib import Path
-import time
+
 import datetime
 import os
 import stat
+import time
+from pathlib import Path
 
 APP_DIR = Path.home() / ".dworshak"
 DB_FILE = APP_DIR / "vault.db"
@@ -13,7 +14,7 @@ CONFIG_FILE = APP_DIR / "config.json"
 KEY_REGISTRY_FILE = APP_DIR / "register" / "keys.json"
 
 
-def get_default_export_path(subject: str="dworshark_export", suffix: str = ".json") -> Path:
+def get_default_export_path(subject: str = "dworshark_export", suffix: str = ".json") -> Path:
     """
     Standardizes output paths: ~/.dworshak/exports/dworshark_export_1706000000.json
     """
@@ -22,15 +23,16 @@ def get_default_export_path(subject: str="dworshark_export", suffix: str = ".jso
         base_home = Path.home() / ".dworshak"
     except Exception:
         base_home = Path("/tmp/.dworshak_temp")
-    
+
     export_dir = base_home / "exports"
     export_dir.mkdir(parents=True, exist_ok=True)
 
     # 2. Build filename with Unix Timestamp
     unix_ts = int(time.time())
     filename = f"{subject}_{unix_ts}{suffix}"
-    
+
     return export_dir / filename
+
 
 def get_vault_backup_filename(
     extra_suffix: str = "",
@@ -57,6 +59,7 @@ def get_vault_backup_filename(
 
     return "_".join(parts) + ".db"
 
+
 def get_backup_path(
     extra_suffix: str = "",
     dest_dir: Path | str | None = None,
@@ -72,14 +75,15 @@ def get_backup_path(
     )
     return parent / filename
 
+
 def ensure_secure_permissions(path: Path) -> bool:
     """
-    Ensures a file has 0o600 permissions. 
+    Ensures a file has 0o600 permissions.
     Returns True if permissions are correct or fixed, False if failed.
     """
     if os.name == "nt" or not path.exists():
-        return True # by virtue of being not insecure, because it does not exist or is windows
-    
+        return True  # by virtue of being not insecure, because it does not exist or is windows
+
     current_mode = stat.S_IMODE(path.stat().st_mode)
     if current_mode != 0o600:
         try:
@@ -88,6 +92,7 @@ def ensure_secure_permissions(path: Path) -> bool:
         except Exception:
             return False
     return True
+
 
 def resolve_key_path_for_db(
     db_path: Path | str | None = None,
@@ -108,7 +113,7 @@ def resolve_key_path_for_db(
     if key_path:
         final_key_path = Path(key_path).expanduser().resolve()
         return final_key_path
-    
+
     # 2. Registry lookup
     registered_key_path = get_registered_key(db_p)
     if registered_key_path:
@@ -126,6 +131,6 @@ def resolve_key_path_for_db(
         final_key_path = KEY_FILE
         return final_key_path
 
-    #fallback = db_p.parent / f"{db_p.parent.name}.key"
+    # fallback = db_p.parent / f"{db_p.parent.name}.key"
     fallback = db_p.with_suffix(".key")
     return fallback

@@ -1,5 +1,6 @@
 from dworshak_secret.core import DworshakSecret
 
+
 def test_set_get_roundtrip(tmp_path):
     db = tmp_path / "vault.db"
     key = tmp_path / "key.key"
