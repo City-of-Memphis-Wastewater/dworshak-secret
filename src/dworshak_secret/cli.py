@@ -11,7 +11,7 @@ import pyhabitat
 import typer
 from click.exceptions import Abort
 from rich.console import Console
-from rich.logging import RichHandler
+#from rich.logging import RichHandler
 from rich.panel import Panel
 from rich.table import Table
 from typer_helptree import add_typer_helptree
@@ -384,7 +384,7 @@ def export(
     # export_vault handles default paths internally if output_path is None
     if decrypt and not yes:
         yes = typer.confirm(
-            f"Are you sure you want to decrypted secrets in the export?",
+            "Are you sure you want to decrypted secrets in the export?",
             default=False,  # ← [y/N] style — safe default
         )
     secret_manager = DworshakSecret(db_path=path, key_path=key_path)
