@@ -1,0 +1,8 @@
+{
+  "scripts": {
+    "typecheck": "pyright src/"
+  },
+  "devDependencies": {
+    "pyright": "^1.1.414"
+  }
+}
