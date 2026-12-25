@@ -2,32 +2,23 @@
 Entry point for dworshak-secret Rich/Typer CLI.
 """
 
-TYPERSUCCESS = None
-try:
-    import typer
+import sys
 
-    TYPERSUCCESS = True
-except (ImportError, ModuleNotFoundError):
-    # Fallback to the 'lifeboat' CLI
-    # from .cli_stdlib import main as run
-    TYPERSUCCESS = False
 
-if TYPERSUCCESS:
-    # Attempt to use the feature-rich CLI
-    from .cli import app
-
-    def run():
-        app()
-
-else:
-    import sys
-
-    def run():
+def run() -> None:
+    try:
+        import typer  # noqa: F401
+    except ImportError:
         print(
-            "Please install this package with the 'typer' extra to utilize the CLI.",
+            "Please install this package with the 'typer' extra "
+            "to utilize the CLI.",
             file=sys.stderr,
         )
         sys.exit(1)
+
+    from .cli import app
+
+    app()
 
 
 if __name__ == "__main__":
