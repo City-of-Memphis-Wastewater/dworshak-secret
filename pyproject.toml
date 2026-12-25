@@ -102,3 +102,10 @@ target-version = ["py39"]
 profile = "black"
 line_length = 100
 src_paths = ["src"]
+
+[tool.pyright]
+include = ["src"]
+typeCheckingMode = "standard"
+pythonVersion = "3.9"
+venvPath = "."
+venv = ".venv"
