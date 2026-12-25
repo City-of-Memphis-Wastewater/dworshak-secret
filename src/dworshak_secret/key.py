@@ -206,8 +206,7 @@ def rotate_key(
 
         return (
             True,
-            ("Successfully rotated key and re-encrypted"
-            f"{len(affected)} credential(s). {backup_info}"),
+            (f"Successfully rotated key and re-encrypted credential(s). {backup_info}"),
             affected,
         )
 
@@ -238,24 +237,5 @@ def installation_check(die=True):
         return False
     return True
 
-'''
-def rotate_vault_key(db_path: Path, old_key_bytes: bytes, new_key_bytes: bytes):
-    """Decrypts the entire vault database with the old key and re-encrypts with the new key."""
-
-    # 1. Read and decrypt everything using old bytes
-    raw_decrypted_payload = decrypt_entire_database(db_path, old_key_bytes)
-
-    # 2. Re-encrypt using new bytes
-    new_encrypted_payload = encrypt_entire_database(raw_decrypted_payload, new_key_bytes)
-
-    # 3. Atomic write back to the database path
-    tmp_db = db_path.with_suffix(".tmp")
-    tmp_db.write_bytes(new_encrypted_payload)
-    tmp_db.replace(db_path)
-
-    # 4. Update your fingerprint registry with the new signature
-    new_fingerprint = calculate_key_fingerprint(new_key_bytes)
-    update_registry_fingerprint(db_path, new_fingerprint)
-'''
 if __name__ == "__main__":
     installation_check()

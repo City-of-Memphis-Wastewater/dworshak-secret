@@ -81,7 +81,9 @@ def setup_logging(verbose: bool = False, debug: bool = False, initial: bool = Fa
     # Optional: file logging (uncomment if you want persistent logs)
     # file_handler = logging.FileHandler("dworshak.log")
     # file_handler.setLevel(logging.DEBUG)
-    # file_handler.setFormatter(logging.Formatter('%(asctime)s %(levelname)s [%(name)s] %(message)s'))
+    # file_handler.setFormatter(
+    #   logging.Formatter('%(asctime)s %(levelname)s [%(name)s] %(message)s')
+    # )
     # logger.addHandler(file_handler)
     if initial:
         logger.debug("Logging initialized at level %s", logging.getLevelName(level))
