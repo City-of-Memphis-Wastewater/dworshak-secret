@@ -5,7 +5,6 @@ Helper module focused on Fernet key operations:
 - generating new keys
 - orchestrating key rotation (with dry-run support)
 
-src/dworshak_secret/key.py:198:101: E501 line too long (110 > 100 characters)
 """
 
 from __future__ import annotations
