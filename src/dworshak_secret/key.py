@@ -4,7 +4,6 @@ Helper module focused on Fernet key operations:
 - loading the current key
 - generating new keys
 - orchestrating key rotation (with dry-run support)
-
 """
 
 from __future__ import annotations
@@ -193,8 +192,8 @@ def rotate_key(
             return (
                 True,
                 (
-                    f"Dry run. A true key rotation would re-encrypt"
-                    "{len(affected)} credential(s). {backup_info}"
+                    "Dry run. A true key rotation would re-encrypt"
+                    f"{len(affected)} credential(s). {backup_info}"
                     "affected,"
                 ),
             )
@@ -237,7 +236,6 @@ def installation_check(die=True):
             sys.exit(1)
         return False
     return True
-
 
 '''
 def rotate_vault_key(db_path: Path, old_key_bytes: bytes, new_key_bytes: bytes):
