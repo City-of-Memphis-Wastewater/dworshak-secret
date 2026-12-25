@@ -10,8 +10,7 @@ def run() -> None:
         import typer  # noqa: F401
     except ImportError:
         print(
-            "Please install this package with the 'typer' extra "
-            "to utilize the CLI.",
+            "Please install this package with the 'typer' extra " "to utilize the CLI.",
             file=sys.stderr,
         )
         sys.exit(1)

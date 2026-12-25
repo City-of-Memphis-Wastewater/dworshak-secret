@@ -69,6 +69,10 @@ try:
 except ImportError:
     CRYPTO_AVAILABLE = False
 
+#from importlib.util import find_spec
+
+#CRYPTO_AVAILABLE = find_spec("cryptography") is not None
+
 # 2. Define the help message here or import it
 MSG_CRYPTO_HELP_MSG = """
 [yellow]Encryption is not available. Install with crypto extra:[/yellow]
@@ -79,7 +83,6 @@ MSG_CRYPTO_HELP_MSG = """
 On Termux, use "pkg add python-cryptography"
 On iSH alpine, use "apk add py3-cryptography"
 """
-
 
 def crypto_instructions():
     if not CRYPTO_AVAILABLE:
@@ -210,6 +213,10 @@ def set(
 
     if overwrite and (service, item) in secret_manager.list_contents():
         console.print(f"[yellow]Overwriting credential {service}/{item}[/yellow]")
+
+    if secret is None:
+        console.print("[red]No secret value was provided.[/red]")
+        raise typer.Exit(code=1)
 
     secret_manager.set(service=service, item=item, value=secret, overwrite=overwrite)
     console.print(f"[green]Credential for {service}/{item} stored securely.[/green]")
