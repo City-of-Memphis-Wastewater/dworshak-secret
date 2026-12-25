@@ -19,7 +19,11 @@ def store_secret(
     service: str, item: str, secret: str, overwrite: bool = True, db_path: Path | str | None = None
 ):
     return DworshakSecret(db_path).set(
-        service=service, item=item, value=secret, overwrite=overwrite, fernet=None
+        service=service, 
+        item=item, 
+        value=secret, 
+        overwrite=overwrite #, 
+        #fernet=None
     )
 
 
