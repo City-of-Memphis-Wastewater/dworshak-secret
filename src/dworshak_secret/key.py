@@ -206,7 +206,8 @@ def rotate_key(
 
         return (
             True,
-            f"Successfully rotated key and re-encrypted {len(affected)} credential(s). {backup_info}",
+            ("Successfully rotated key and re-encrypted"
+            f"{len(affected)} credential(s). {backup_info}"),
             affected,
         )
 
