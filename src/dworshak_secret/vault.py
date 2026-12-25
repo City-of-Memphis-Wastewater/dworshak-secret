@@ -111,14 +111,12 @@ def ensure_vault(db_path):
     if not status.is_valid:
         raise RuntimeError(status.message)
 
-
 def check_vault(
     db_path: Path | str | None = None,
 ) -> VaultStatus:
     """The source of truth for vault health."""
-
-    db_path = Path(db_path) if db_path else DB_FILE
-    vault_root = db_path.parent
+    resolved_db_path: Path = Path(db_path) if db_path is not None else DB_FILE
+    vault_root = resolved_db_path.parent
 
     if not vault_root.exists():
         return VaultStatus(
@@ -130,22 +128,22 @@ def check_vault(
             CURRENT_TOOL_SCHEMA_VERSION,
         )
 
-    if not db_path.exists():
+    if not resolved_db_path.exists():
         return VaultStatus(
             is_valid=False,
-            message=f"Vault DB missing: {db_path.name}",
+            message=f"Vault DB missing: {resolved_db_path.name}",
             root_path=vault_root,
             rw_code=None,
             health_code=VaultCode.DB_MISSING,
             vault_db_version=CURRENT_TOOL_SCHEMA_VERSION,
         )
 
-    if is_db_corrupted(db_path):
+    if is_db_corrupted(resolved_db_path):
         return VaultStatus(
             False,
             "Vault DB corrupted",
             vault_root,
-            _get_rw_mode(db_path),
+            _get_rw_mode(resolved_db_path),
             VaultCode.DB_CORRUPTED,
             CURRENT_TOOL_SCHEMA_VERSION,
         )
@@ -153,7 +151,7 @@ def check_vault(
     # Permission checks for non-Windows
     warnings = []
     if os.name != "nt":
-        if not _is_600(db_path):
+        if not _is_600(resolved_db_path):
             warnings.append("vault.db permissions not 600")
 
     if warnings:
@@ -161,7 +159,7 @@ def check_vault(
             True,
             f"Healthy (warnings: {'; '.join(warnings)})",
             vault_root,
-            _get_rw_mode(db_path),
+            _get_rw_mode(resolved_db_path),
             VaultCode.DB_FILE_HEALTHY_WITH_RW_WARNINGS,
             CURRENT_TOOL_SCHEMA_VERSION,
         )
@@ -170,7 +168,7 @@ def check_vault(
         True,
         "Vault healthy",
         vault_root,
-        _get_rw_mode(db_path),
+        _get_rw_mode(resolved_db_path),
         VaultCode.HEALTHY,
         CURRENT_TOOL_SCHEMA_VERSION,
     )
