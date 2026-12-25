@@ -180,7 +180,6 @@ def check_key_file(
     key_path: Path | str | None = None,
 ) -> KeyStatus:
     """The source of truth for key health."""
-    from .paths import ensure_secure_permissions
 
     # Logic: Key check
     if not key_path.exists():
