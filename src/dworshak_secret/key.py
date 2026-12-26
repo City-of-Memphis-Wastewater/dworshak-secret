@@ -13,7 +13,7 @@ import sys
 
 # from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, List, Optional, Tuple
+from typing import TYPE_CHECKING, List, Optional, Tuple, Any
 
 if TYPE_CHECKING:
     from .core import DworshakSecret
@@ -27,9 +27,9 @@ try:
     CRYPTO_AVAILABLE = True
 except ImportError:
     CRYPTO_AVAILABLE = False
-    Fernet = None
-    InvalidToken = None
-    MultiFernet = None
+    Fernet: Any = None
+    InvalidToken: Any = None
+    MultiFernet: Any = None
 
 
 class VaultKey:
@@ -76,14 +76,20 @@ def load_current_key(
 def generate_new_key() -> bytes:
     """Generate a fresh Fernet-compatible key (32 bytes base64-encoded)."""
     installation_check()
-    return Fernet.generate_key()
 
+    if Fernet is None:
+        raise RuntimeError(MSG_CRYPTO_HELP)
+
+    return Fernet.generate_key()
 
 def create_vault_key(db_path, key_path):
     installation_check()
     if Path(key_path).exists():
         raise FileExistsError(f"Key file already exists: {key_path}")
     key_path.parent.mkdir(parents=True, exist_ok=True)
+
+    if Fernet is None or MultiFernet is None or InvalidToken is None:
+        raise RuntimeError(MSG_CRYPTO_HELP)
 
     key = Fernet.generate_key()
     key_path.write_bytes(key)
@@ -128,13 +134,17 @@ def rotate_key(
     # from cryptography.fernet import Fernet
 
     installation_check()
+
+    if Fernet is None or MultiFernet is None or InvalidToken is None:
+        raise RuntimeError(MSG_CRYPTO_HELP)
+
     key_path = client.resolve_key_path()
 
     vault_status = client.check_vault()
     key_status = client.check_key_file()
     if not vault_status.is_valid:
         return False, f"Vault is unhealthy: {vault_status.message}", None
-    if not vault_status.is_valid:
+    if not key_status.is_valid:
         return False, f"Key is unhealthy: {key_status.message}", None
 
     # ── Backup phase ──
@@ -188,14 +198,15 @@ def rotate_key(
             client.set(
                 service=service, item=item, value=plaintext, crypto_backend=transition_backend
             )
+
         if dry_run:
             return (
                 True,
                 (
-                    "Dry run. A true key rotation would re-encrypt"
+                    "Dry run. A true key rotation would re-encrypt "
                     f"{len(affected)} credential(s). {backup_info}"
-                    "affected,"
                 ),
+                affected,
             )
 
         conn.commit()
