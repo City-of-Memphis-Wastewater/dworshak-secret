@@ -29,15 +29,10 @@ class FernetBackend(CryptoBackend):
         try:
             return self.fernet.encrypt(data)
         except InvalidToken:
-            raise WrongKeyError(
-                "Invalid encryption key or corrupted data."
-            ) from None
+            raise WrongKeyError("Invalid encryption key or corrupted data.") from None
 
     def decrypt(self, data: bytes) -> bytes:
         try:
             return self.fernet.decrypt(data)
         except InvalidToken:
-            raise WrongKeyError(
-                "Invalid encryption key or corrupted data."
-            ) from None
-
+            raise WrongKeyError("Invalid encryption key or corrupted data.") from None

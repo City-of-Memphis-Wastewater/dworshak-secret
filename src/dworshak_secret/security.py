@@ -37,4 +37,3 @@ def get_fernet(key_str: str | bytes | None = None) -> Optional[object]:
     from cryptography.fernet import Fernet
 
     return Fernet(key_str)
-

@@ -13,7 +13,7 @@ import sys
 
 # from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, List, Optional, Tuple, Any
+from typing import TYPE_CHECKING, Any, List, Optional, Tuple
 
 if TYPE_CHECKING:
     from .core import DworshakSecret
@@ -81,6 +81,7 @@ def generate_new_key() -> bytes:
         raise RuntimeError(MSG_CRYPTO_HELP)
 
     return Fernet.generate_key()
+
 
 def create_vault_key(db_path, key_path):
     installation_check()
