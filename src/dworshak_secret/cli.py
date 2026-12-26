@@ -433,7 +433,7 @@ def import_cmd(
     )
     # stats = import_records(json_path = json_path, db_path = path, overwrite=overwrite)
 
-    if stats:
+    if stats and path is not None:
         console.print(f"\n[bold]Import Summary for {path.name}:[/bold]")
         console.print(f"  [green]Added:[/green]   {stats['added']}")
         console.print(f"  [yellow]Updated:[/yellow] {stats['updated']}")
