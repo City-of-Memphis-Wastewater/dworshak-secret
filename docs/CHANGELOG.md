@@ -4,7 +4,7 @@ The format is (read: strives to be) based on [Keep a Changelog](https://keepacha
 
 ---
 
-## [1.3.7] - 2026-12-26
+## [1.3.7] - 2026-12-27
 ### Changed:
 - add black, isort, flake8, and pyright as dev deps
 - repace security.py and fernet.py
