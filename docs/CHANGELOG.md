@@ -4,6 +4,12 @@ The format is (read: strives to be) based on [Keep a Changelog](https://keepacha
 
 ---
 
+## [1.3.8] - 2026-12-27
+### Changed:
+- increase typer-helptree to 0.2.15
+
+---
+
 ## [1.3.7] - 2026-12-27
 ### Changed:
 - add black, isort, flake8, and pyright as dev deps
