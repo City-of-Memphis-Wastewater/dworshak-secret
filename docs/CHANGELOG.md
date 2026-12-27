@@ -4,6 +4,16 @@ The format is (read: strives to be) based on [Keep a Changelog](https://keepacha
 
 ---
 
+## [1.3.7] - 2026-12-26
+### Changed:
+- add black, isort, flake8, and pyright as dev deps
+- repace security.py and fernet.py
+- various linting improvements
+- increase pyhabitat to 1.3.18
+- increase typer-helptree to 0.2.13
+
+---
+
 ## [1.3.6] - 2026-07-07
 ### Changed:
 - increase pyhabitat to 1.3.4
